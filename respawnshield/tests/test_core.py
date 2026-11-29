@@ -16,10 +16,12 @@ def _r():
 
 CASES = [
     ("active", lambda: _r().active() is True),
-    ("expire", lambda: (_r().tick(4.0), _r().active())[1] is False),
-    ("absorb", lambda: (_r().absorb(20.0), _r().remaining())[1] == 30.0),
-    ("break", lambda: (_r().absorb(60.0), _r().active())[1] is False),
-    ("cancel", lambda: (_r().cancel(), _r().active())[1] is False),
+    # 下列用例绑定单个实例（与 det 用例及各兄弟任务写法一致）：原模板在一个
+    # 表达式里多次调用 _r() 构造的是互相独立的对象，状态无法跨对象传递。
+    ("expire", lambda: (lambda s: (s.tick(4.0), s.active())[1] is False)(_r())),
+    ("absorb", lambda: (lambda s: (s.absorb(20.0), s.remaining())[1] == 30.0)(_r())),
+    ("break", lambda: (lambda s: (s.absorb(60.0), s.active())[1] is False)(_r())),
+    ("cancel", lambda: (lambda s: (s.cancel(), s.active())[1] is False)(_r())),
     ("bad_duration", lambda: _raises(lambda: respawnshield.RespawnShield(0.0, 50.0, 0.8))),
     ("bad_absorb", lambda: _raises(lambda: respawnshield.RespawnShield(3.0, 0.0, 0.8))),
     ("bad_speed", lambda: _raises(lambda: respawnshield.RespawnShield(3.0, 50.0, 1.5))),
