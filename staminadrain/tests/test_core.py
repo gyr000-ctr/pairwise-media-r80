@@ -16,10 +16,10 @@ def _s():
 
 CASES = [
     ("full", lambda: _s().value() == 100.0),
-    ("drain", lambda: (_s().drain(30.0), _s().value())[1] == 70.0),
-    ("delay", lambda: (_s().drain(30.0), _s().tick(0.5), _s().value())[2] == 70.0),
-    ("regen", lambda: (_s().drain(30.0), _s().tick(2.0), _s().value())[2] > 70.0),
-    ("cap", lambda: (_s().tick(1000.0), _s().value())[1] == 100.0),
+    ("drain", lambda: (lambda s: (s.drain(30.0), s.value())[1])(_s()) == 70.0),
+    ("delay", lambda: (lambda s: (s.drain(30.0), s.tick(0.5), s.value())[2])(_s()) == 70.0),
+    ("regen", lambda: (lambda s: (s.drain(30.0), s.tick(2.0), s.value())[2])(_s()) > 70.0),
+    ("cap", lambda: (lambda s: (s.tick(1000.0), s.value())[1])(_s()) == 100.0),
     ("bad_cap", lambda: _raises(lambda: staminadrain.StaminaDrain(0.0, 20.0, 1.0))),
     ("bad_regen", lambda: _raises(lambda: staminadrain.StaminaDrain(100.0, 0.0, 1.0))),
     ("bad_delay", lambda: _raises(lambda: staminadrain.StaminaDrain(100.0, 20.0, -1.0))),
